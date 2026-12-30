@@ -203,8 +203,7 @@ function tossAll() {
   for (const card of queue) {
     const { el } = views.get(card);
     views.delete(card);
-    if (calm()) el.remove();
-    else el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(26px) scale(.8)' }],
+    el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(26px) scale(.8)' }],
       { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => el.remove();
   }
   queue = [];

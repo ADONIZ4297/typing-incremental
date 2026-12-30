@@ -60,7 +60,6 @@ function endDrag(e) {
   }
   // 책상의 제자리로 돌아감
   const back = () => { ghost.remove(); el.classList.remove('lifted'); };
-  if (calm()) return back();
   const to = stageRect(el);
   ghost.animate([{ transform: 'none' }, { translate: `${to.left + to.width / 2 - from.left - from.width / 2}px ${to.top + to.height / 2 - from.top - from.height / 2}px` }],
     { duration: 170, easing: 'ease-out' }).onfinish = back;

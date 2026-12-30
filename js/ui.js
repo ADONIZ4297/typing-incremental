@@ -169,7 +169,6 @@ function cardsNear(card) {
 
 // 새로 뽑은 카드가 아래 버튼에서 날아와 책상에 흩뿌려짐
 function scatter(cards, from) {
-  if (calm()) return;
   cards.forEach((card, i) => {
     const { el } = views.get(card), r = stageRect(el);
     const dx = from.left + from.width / 2 - r.left - r.width / 2, dy = from.top + from.height / 2 - r.top - r.height / 2;

@@ -330,9 +330,7 @@ body {
     radial-gradient(2px 2px at 90% 36%, #fff8e2 99%, transparent);
   opacity: .8;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .sky-stars { animation: starTwinkle 4.5s steps(3) infinite alternate; }
-}
+.sky-stars { animation: starTwinkle 4.5s steps(3) infinite alternate; }
 @keyframes starTwinkle {
   from { opacity: .62; }
   to { opacity: .94; }
@@ -357,10 +355,8 @@ body {
 }
 .cloud-a { top: 14%; left: 10%; width: 290px; height: 76px; }
 .cloud-b { top: 20%; left: 61%; width: 320px; height: 76px; opacity: .86; }
-@media (prefers-reduced-motion: no-preference) {
-  .cloud-a { animation: cloudDrift 38s linear infinite; }
-  .cloud-b { animation: cloudDrift 48s linear infinite -18s; }
-}
+.cloud-a { animation: cloudDrift 38s linear infinite; }
+.cloud-b { animation: cloudDrift 48s linear infinite -18s; }
 @keyframes cloudDrift {
   from { transform: translateX(-24px); }
   50% { transform: translateX(24px); }
@@ -448,9 +444,7 @@ body {
 .prop-clock { left: 98px; width: 34px; height: 34px; }
 .prop-books { right: 96px; width: 52px; height: 44px; }
 .prop-mug { right: 38px; width: 44px; height: 44px; }
-@media (prefers-reduced-motion: no-preference) {
-  .mug-steam { animation: steamRise 2.4s steps(4) infinite; }
-}
+.mug-steam { animation: steamRise 2.4s steps(4) infinite; }
 @keyframes steamRise {
   0% { transform: translateY(2px); opacity: .4; }
   50% { transform: translateY(-2px); opacity: .85; }
@@ -1119,10 +1113,8 @@ button:disabled { pointer-events: none; }
     0 4px 0 #85520d,
     4px 8px 0 rgba(16, 10, 6, .58);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .desk-card.golden { animation: foilShift 2.8s steps(10) infinite; }
-  .desk-card.rainbow { animation: rainbowShift 3.2s steps(12) infinite; }
-}
+.desk-card.golden { animation: foilShift 2.8s steps(10) infinite; }
+.desk-card.rainbow { animation: rainbowShift 3.2s steps(12) infinite; }
 .desk-card.rainbow {
   border-color: #9c72c7;
   background-color: #f6ebff;
@@ -1727,9 +1719,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   border-color: var(--gold);
   box-shadow: inset 2px 2px 0 rgba(255, 224, 140, .28), 0 0 14px rgba(255, 212, 94, .32), 0 4px 0 var(--crate-shadow);
 }
-@media (prefers-reduced-motion: no-preference) {
-  #enter.ready { animation: pulse .7s steps(2) infinite alternate; }
-}
+#enter.ready { animation: pulse .7s steps(2) infinite alternate; }
 @keyframes pulse { to { transform: translateY(-2px); } }
 
 #hint {
@@ -1901,9 +1891,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
   transform: rotate(10deg);
   background: rgba(255, 246, 232, .9);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .fly-stamp { animation: stampHit .15s cubic-bezier(.2, .9, .3, 1.2) both; }
-}
+.fly-stamp { animation: stampHit .15s cubic-bezier(.2, .9, .3, 1.2) both; }
 @keyframes stampHit {
   from { transform: rotate(22deg) scale(2.1); opacity: .2; }
   to { transform: rotate(10deg) scale(1); opacity: 1; }

@@ -1,27 +1,22 @@
 /* ---------- 연출, 픽셀 파티클 ---------- */
 function pop(el, frames, duration) {
-  if (calm()) return;
   el.animate(frames, { duration, easing: 'cubic-bezier(.2,.9,.3,1.3)' });
 }
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function flash(color) {
-  if (calm()) return;
   $('flash').style.background = color;
   $('flash').animate([{ opacity: .24 }, { opacity: 0 }], { duration: 380 });
 }
 function showBanner(html, duration) {
   bannerEl.innerHTML = html;
   bannerEl.getAnimations().forEach(a => a.cancel());
-  const from = calm() ? 'none' : 'scale(.6)';
   bannerEl.animate([
-    { opacity: 0, transform: from },
+    { opacity: 0, transform: 'scale(.6)' },
     { opacity: 1, transform: 'none', offset: .1 },
     { opacity: 1, transform: 'none', offset: .85 },
     { opacity: 0, transform: 'none' }
   ], { duration });
 }
 function shake(el, dist, duration) {
-  if (calm()) return;
   el.animate([0, -1, .8, -.6, .4, 0].map(k => ({ transform: `translateX(${Math.round(k * dist)}px)` })), { duration });
 }
 function floatText(text, x, y, size, color, rise, duration) {
@@ -30,20 +25,16 @@ function floatText(text, x, y, size, color, rise, duration) {
   el.innerHTML = text;
   Object.assign(el.style, { left: Math.round(x) + 'px', top: Math.round(y) + 'px', fontSize: size + 'px', color });
   appEl.append(el);
-  const start = calm() ? 'translate(-50%,-50%)' : 'translate(-50%,-50%) scale(.65)';
-  const mid = calm() ? `translate(-50%,${-rise * .3}px)` : `translate(-50%,${-rise * .5}px) scale(1.12)`;
-  const end = `translate(-50%,${-rise * (calm() ? .5 : 1)}px)`;
   el.animate([
-    { transform: start, opacity: 0 },
-    { transform: mid, opacity: 1, offset: .25 },
-    { transform: end, opacity: 0 }
+    { transform: 'translate(-50%,-50%) scale(.65)', opacity: 0 },
+    { transform: `translate(-50%,${-rise * .5}px) scale(1.12)`, opacity: 1, offset: .25 },
+    { transform: `translate(-50%,${-rise}px)`, opacity: 0 }
   ], { duration, easing: 'ease-out' }).onfinish = () => el.remove();
 }
 
 /* ---------- 컨베이어 벨트 ---------- */
 let beltPos = 0;
 function moveBelt(px) {
-  if (calm()) return;
   beltPos += px;
   $('beltTop').style.backgroundPositionX = `${beltPos}px`;
   for (const gear of $('belt').querySelectorAll('.gear')) gear.style.rotate = `${beltPos * 3}deg`;
@@ -62,7 +53,6 @@ function flyToBook(card, from, book, delay = 0) {
     const xpTag = card.xp ? ` <span class="xp-gain">+${card.xp}XP</span>` : '';
     floatText(`${card.fresh ? '등록! ' : ''}${money(card.p, '+')}${xpTag}`, x, to.bottom + 14, 20 + card.g * 5 + (r >= 3 ? 3 : 0), card.fresh ? 'var(--good)' : 'var(--gold)', 34, 860);
   };
-  if (calm()) return land();
   const el = document.createElement('div');
   el.className = 'fly-card' + (r ? ` r${r}` : '') + (card.g === 1 ? ' golden' : card.g === 2 ? ' rainbow' : '');
   el.innerHTML = `<div class="fly-word">${card.w}</div>` + (card.perfect ? '<div class="fly-stamp">완벽</div>' : '');
@@ -106,7 +96,6 @@ function resize() {
 }
 
 function burst(x, y, n, color = '#ffd45e', kind = 'mixed') {
-  if (calm()) return;
   const palette = [color, '#fff2c2', '#f2b652'];
   for (let i = 0; i < n; i++) {
     const type = kind === 'mixed'
@@ -129,7 +118,6 @@ function burst(x, y, n, color = '#ffd45e', kind = 'mixed') {
 }
 
 function chainArc(x1, y1, x2, y2, color = '#83c9f5') {
-  if (calm()) return;
   const steps = 7;
   const pts = [];
   for (let i = 0; i <= steps; i++) {
@@ -141,7 +129,6 @@ function chainArc(x1, y1, x2, y2, color = '#83c9f5') {
 }
 
 function coins(x, y, tx, ty, n) {
-  if (calm()) return;
   for (let i = 0; i < n; i++) {
     flying.push({
       x, y, tx, ty, t: -i * .016,
@@ -189,19 +176,17 @@ function frame(now) {
   ctx.clearRect(0, 0, STAGE_W, STAGE_H);
 
   // 창문 노을빛·스탠드 불빛 속 떠다니는 따뜻한 픽셀 빛먼지
-  if (!calm()) {
-    for (const m of motes) {
-      m.y += m.vy * dt;
-      m.x += Math.sin(now * .0008 + m.phase) * 7 * dt + m.vx * dt;
-      if (m.y < 60) {
-        m.y = 760 + Math.random() * 160;
-        m.x = 360 + Math.random() * 1080;
-      }
-      const alpha = (.16 + .24 * (.5 + .5 * Math.sin(now * .0018 + m.phase)));
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = m.warm;
-      ctx.fillRect(snap(m.x), snap(m.y), m.size, m.size);
+  for (const m of motes) {
+    m.y += m.vy * dt;
+    m.x += Math.sin(now * .0008 + m.phase) * 7 * dt + m.vx * dt;
+    if (m.y < 60) {
+      m.y = 760 + Math.random() * 160;
+      m.x = 360 + Math.random() * 1080;
     }
+    const alpha = (.16 + .24 * (.5 + .5 * Math.sin(now * .0018 + m.phase)));
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = m.warm;
+    ctx.fillRect(snap(m.x), snap(m.y), m.size, m.size);
   }
 
   // 연쇄 완성 픽셀 아크
