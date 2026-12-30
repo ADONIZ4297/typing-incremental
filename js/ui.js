@@ -10,6 +10,20 @@ const input = $('input'), deskEl = $('desk'), deskCardsEl = $('deskCards'), type
 // 돈 표시: 동전 아이콘 + 숫자
 const money = (n, sign = '') => `${sign}<i class="coin" role="img" aria-label="코인"></i>${Math.round(n).toLocaleString('ko-KR')}`;
 
+// 16x16 픽셀 아트 SVG 아이콘 (사전, 자물쇠, 방패)
+const PIXEL_ICONS = {
+  animal: `<rect x="4" y="3" width="2" height="3" fill="#ffdfaa"/><rect x="10" y="3" width="2" height="3" fill="#ffdfaa"/><rect x="2" y="6" width="2" height="3" fill="#f3c47e"/><rect x="12" y="6" width="2" height="3" fill="#f3c47e"/><rect x="5" y="7" width="6" height="5" fill="#ffdfaa"/><rect x="4" y="9" width="8" height="4" fill="#f3c47e"/><rect x="6" y="8" width="4" height="2" fill="#fff5de"/>`,
+  plant: `<rect x="7" y="9" width="2" height="5" fill="#7fd67a"/><rect x="4" y="13" width="8" height="2" fill="#c88d42"/><rect x="3" y="4" width="5" height="4" fill="#8ce884"/><rect x="4" y="3" width="3" height="1" fill="#c8ffbd"/><rect x="8" y="6" width="5" height="3" fill="#59b864"/><rect x="9" y="5" width="3" height="1" fill="#8ce884"/>`,
+  food: `<rect x="5" y="2" width="1" height="3" fill="#fff2d6"/><rect x="8" y="1" width="1" height="4" fill="#fff2d6"/><rect x="11" y="2" width="1" height="3" fill="#fff2d6"/><rect x="2" y="7" width="12" height="2" fill="#ffd978"/><rect x="2" y="9" width="12" height="3" fill="#e86a4a"/><rect x="4" y="12" width="8" height="2" fill="#b8422a"/><rect x="5" y="14" width="6" height="1" fill="#872b19"/>`,
+  thing: `<rect x="3" y="5" width="10" height="8" fill="#e0a955"/><rect x="4" y="4" width="8" height="1" fill="#ffd98a"/><rect x="3" y="7" width="10" height="2" fill="#9c6223"/><rect x="7" y="6" width="2" height="4" fill="#fff0be"/><rect x="4" y="12" width="8" height="1" fill="#784616"/>`,
+  world: `<rect x="5" y="2" width="6" height="12" fill="#6cc8e8"/><rect x="3" y="4" width="10" height="8" fill="#6cc8e8"/><rect x="2" y="6" width="12" height="4" fill="#6cc8e8"/><rect x="5" y="3" width="4" height="3" fill="#8be084"/><rect x="4" y="6" width="3" height="3" fill="#8be084"/><rect x="9" y="7" width="4" height="4" fill="#69c46c"/><rect x="6" y="11" width="3" height="2" fill="#8be084"/>`,
+  idiom: `<rect x="3" y="2" width="10" height="2" fill="#c88d42"/><rect x="4" y="4" width="8" height="8" fill="#f7ebd4"/><rect x="3" y="12" width="10" height="2" fill="#c88d42"/><rect x="5" y="6" width="6" height="1" fill="#8c5a32"/><rect x="5" y="8" width="6" height="1" fill="#8c5a32"/><rect x="5" y="10" width="4" height="1" fill="#8c5a32"/><rect x="2" y="2" width="1" height="2" fill="#ffd978"/><rect x="13" y="2" width="1" height="2" fill="#ffd978"/>`,
+  lock: `<rect x="5" y="2" width="6" height="2" fill="#d79b4b"/><rect x="4" y="4" width="2" height="3" fill="#d79b4b"/><rect x="10" y="4" width="2" height="3" fill="#d79b4b"/><rect x="3" y="7" width="10" height="7" fill="#c88d42"/><rect x="4" y="7" width="8" height="1" fill="#f2c478"/><rect x="7" y="9" width="2" height="3" fill="#2b1b13"/>`,
+  shield: `<rect x="3" y="2" width="10" height="2" fill="#9cd8ff"/><rect x="3" y="4" width="10" height="5" fill="#6bb5eb"/><rect x="4" y="9" width="8" height="2" fill="#4f93cc"/><rect x="6" y="11" width="4" height="2" fill="#4f93cc"/><rect x="7" y="13" width="2" height="1" fill="#3a74a8"/><rect x="5" y="4" width="2" height="4" fill="#d6f0ff"/>`
+};
+const pxIcon = (id, cls = '') =>
+  `<svg class="px-icon ${cls}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${PIXEL_ICONS[id] || ''}</svg>`;
+
 // 뽑은 단어가 없을 때의 안내 문구
 function renderEmptyText() {
   emptyTitle.textContent = '단어를 뽑으세요';
@@ -132,7 +146,8 @@ function render() {
   typedEl.textContent = input.value;
   typedEl.style.color = errorNow ? 'var(--bad)' : '';
   comboEl.textContent = combo ? `${combo} 콤보  ×${multiplier().toFixed(1)}` : '';
-  shieldEl.textContent = queue.length && (shields || up.shield) ? `오타 방어 ${shields}` : '';
+  shieldEl.innerHTML = queue.length && (shields || up.shield) ? `${pxIcon('shield', 'shield-icon')}오타 방어 ${shields}` : '';
+  document.documentElement.style.setProperty('--warmth', Math.min(1, combo / 18).toFixed(2));
 }
 
 // 다음 단어를 받을 준비 (책상의 카드는 그대로)
@@ -185,7 +200,7 @@ function renderTopBook() {
   const waiting = drag || (isReady() && !up.enter), p = drag ? dictOf(drag.card) : waiting ? dictOf(current) : lastDict;
   paint(topBook, p);
   topBook.className = 'book' + (isComplete(p) ? ' complete' : '') + (waiting ? ' waiting' : '');
-  topBook.innerHTML = `<div class="pack-head"><i>${p.icon}</i><b>${p.name}</b></div>${progressBar(p)}` +
+  topBook.innerHTML = `<div class="pack-head"><i>${pxIcon(p.id)}</i><b>${p.name}</b></div>${progressBar(p)}` +
     `<small>${waiting ? drag || !up.click ? '여기로 끌어다 놓기' : '카드를 누르면 등록' : isComplete(p) ? '완성!' : `${found[p.id].size}/${p.words.length} 등록`}</small>`;
 }
 function renderShop() {
@@ -195,8 +210,8 @@ function renderShop() {
     button.className = 'book' + (locked ? ' locked' : p === lastDict ? ' active' : '') + (isComplete(p) ? ' complete' : '');
     button.disabled = locked;
     button.setAttribute('aria-pressed', String(p === lastDict));
-    button.innerHTML = `<div class="pack-head"><i>${p.icon}</i><b>${p.name}</b></div>` + (locked
-      ? `<div class="lockicon" aria-hidden="true">🔒</div><small class="why">${why}</small>`
+    button.innerHTML = `<div class="pack-head"><i>${pxIcon(p.id)}</i><b>${p.name}</b></div>` + (locked
+      ? `<div class="lockicon" aria-hidden="true">${pxIcon('lock')}</div><small class="why">${why}</small>`
       : `${progressBar(p)}<small>${isComplete(p) ? '완성!' : have}</small><small class="rate">타건당 ${rateText(rateOf(p))}</small>`);
     button.setAttribute('aria-label', `${i + 1}번 ${p.name}, ` + (locked ? `잠김, ${why}` : `찾은 단어 ${have}, 타건당 ${rateText(rateOf(p))} 코인`));
   });
@@ -206,7 +221,7 @@ function renderShop() {
   paint(drawButton, p);
   drawButton.className = can ? 'can' : 'busy';
   drawButton.disabled = !can;
-  drawButton.innerHTML = `<b>${p.icon} ${p.name.replace('사전', '')} 단어 뽑기${up.keydraw ? '<kbd>Space</kbd>' : ''}</b>` +
+  drawButton.innerHTML = `<b>${pxIcon(p.id, 'draw-icon')} ${p.name.replace('사전', '')} 단어 뽑기${up.keydraw ? '<kbd>Space</kbd>' : ''}</b>` +
     `<small>${freeSeats() ? `<em>${cost ? money(cost * count) : '무료'}</em>${count > 1 ? ` · ${count}장` : ''}` : '책상이 꽉 찼어요'}</small>`;
   renderUpgrades();
   renderBook();
@@ -222,10 +237,10 @@ function renderBook() {
     const open = isUnlocked(p), count = open ? found[p.id].size : 0;
     have += count; all += p.words.length;
     const slots = p.words.map(w => {
-      if (!open || !found[p.id].has(w)) return `<li aria-label="못 찾은 단어, ${w.length}글자">${'○'.repeat(w.length)}</li>`;
+      if (!open || !found[p.id].has(w)) return `<li aria-label="못 찾은 단어, ${w.length}글자">${'·'.repeat(w.length)}</li>`;
       return marks.has(w) ? `<li class="found new" aria-label="${w}, 새로 찾음">${w}</li>` : `<li class="found">${w}</li>`;
     });
-    return `<h3>${section(`${open ? p.icon + ' ' : '🔒 '}${p.name}`, count, p.words.length)}<ul>${slots.join('')}</ul>`;
+    return `<h3>${section(`${open ? pxIcon(p.id, 'book-icon') : pxIcon('lock', 'book-icon')} ${p.name}`, count, p.words.length)}<ul>${slots.join('')}</ul>`;
   });
   const top = bookEl.scrollTop;
   bookEl.innerHTML = `<h2><span>전체 도감</span><span>${have}/${all}</span></h2>` +

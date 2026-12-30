@@ -124,18 +124,19 @@ function settle(from) {
   const cx = cardRect.left + cardRect.width / 2, cy = cardRect.top + cardRect.height / 2;
   sound.stamp();
   moveBelt(120);
-  burst(cx, cy, 14);
+  burst(cx, cy, 14, perfect ? '#ffd45e' : '#f2c478', 'mixed');
   shake(stage, 4 + Math.min(combo, 20) / 4 + luck * 7, 160 + luck * 90);
   pop(enterEl, [{ transform: 'translateY(4px) scale(.92)' }, { transform: 'none' }], 150);
   if (luck) {
     sound.jackpot(luck);
-    flash(luck === 2 ? '#cf9eff' : '#ffc83d');
-    for (let i = 0; i < 4 * luck; i++) burst(cx + (i % 4 - 1.5) * 90, cy - 30, 14, luck === 2 ? '#cf9eff' : '#ffd86b');
+    flash(luck === 2 ? '#d9a8ff' : '#ffbe4f');
+    for (let i = 0; i < 4 * luck; i++) burst(cx + (i % 4 - 1.5) * 90, cy - 30, 14, luck === 2 ? '#d9a8ff' : '#ffd45e', 'confetti');
   }
   chained.forEach(c => {
     const r = views.get(c).el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-    burst(x, y, 10, '#8cc8ff');
-    floatText('연쇄!', x, r.top, 20, '#8cc8ff', 30, 650);
+    chainArc(cx, cy, x, y, '#83c9f5');
+    burst(x, y, 12, '#83c9f5', 'star');
+    floatText('연쇄!', x, r.top, 20, '#83c9f5', 30, 650);
   });
   if (chained.length) sound.ready();
   resetInput();
@@ -194,7 +195,7 @@ function themeNews(p) {
 function celebrate(news) {
   showBanner(news.join(''), 1600 + news.length * 900);
   sound.level();
-  for (let i = 0; i < 7; i++) burst(innerWidth / 2 + (i - 3) * 60, innerHeight * .38, 16);
+  for (let i = 0; i < 7; i++) burst(innerWidth / 2 + (i - 3) * 65, innerHeight * .36, 18, '#ffd45e', 'confetti');
 }
 
 function resetInput() {
