@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타자 공장</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 왼쪽: 사전 고르기 -->
+<aside id="left" aria-label="사전 고르기">
+  <div class="brand">타자 공장</div>
+  <nav id="dicts" aria-label="사전"></nav>
+  <div id="book" aria-label="단어 도감" hidden></div>
+  <div id="tools"><button id="bookToggle" aria-expanded="false" aria-controls="book">단어 도감</button></div>
+</aside>
+
+<!-- 가운데: 고른 사전에서 뽑고(아래), 치고, 등록(위) -->
+<div id="center">
+<section id="books" aria-label="등록할 사전"></section>
+
+<main id="stage">
+  <div id="status">
+    <div id="combo"></div>
+    <div id="shield" role="status"></div>
+  </div>
+
+  <!-- 책상: 뽑은 단어 카드가 겹치지 않게 흩어져 놓임 -->
+  <div id="desk">
+    <div id="empty"><strong id="emptyTitle">단어를 뽑으세요</strong><small id="emptySub"></small></div>
+    <div id="deskCards"></div>
+  </div>
+  <div id="deskFoot">
+    <div id="toss"></div>
+    <div id="typed"></div>
+    <div id="enter">Enter ↵ 등록</div>
+  </div>
+
+  <!-- 컨베이어 벨트: 칠 때마다 조금, 카드를 완성하면 크게 돌아감 -->
+  <div id="belt" aria-hidden="true"><i class="gear">⚙</i><div id="beltTop"></div><i class="gear">⚙</i></div>
+
+  <div id="hint"></div>
+
+</main>
+
+<div id="shop"></div>
+</div>
+
+<!-- 오른쪽: 가진 돈과 업그레이드 (항상 보임) -->
+<aside id="right" aria-label="돈과 업그레이드">
+  <div id="wallet"><div id="balance"><i class="coin" role="img" aria-label="코인"></i>0</div></div>
+  <div id="upgrades" aria-label="업그레이드"></div>
+  <div id="controls">
+    <button id="reset">초기화</button>
+    <button id="mute">소리 켜짐</button>
+  </div>
+</aside>
+
+<input id="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="단어 입력">
+<div id="flash"></div>
+<div id="banner" role="alert"></div>
+<canvas id="fx"></canvas>
+
+<script src="js/data.js"></script>
+<script src="js/hangul.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/typing.js"></script>
+<script src="js/drag.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
