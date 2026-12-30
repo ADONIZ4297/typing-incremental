@@ -29,7 +29,7 @@ function floatText(text, x, y, size, color, rise, duration) {
   el.className = 'float';
   el.innerHTML = text;
   Object.assign(el.style, { left: Math.round(x) + 'px', top: Math.round(y) + 'px', fontSize: size + 'px', color });
-  document.body.append(el);
+  appEl.append(el);
   const start = calm() ? 'translate(-50%,-50%)' : 'translate(-50%,-50%) scale(.65)';
   const mid = calm() ? `translate(-50%,${-rise * .3}px)` : `translate(-50%,${-rise * .5}px) scale(1.12)`;
   const end = `translate(-50%,${-rise * (calm() ? .5 : 1)}px)`;
@@ -51,22 +51,24 @@ function moveBelt(px) {
 
 /* ---------- 다 친 카드 → 위쪽 사전에 등록 ---------- */
 function flyToBook(card, from, book, delay = 0) {
-  const to = book.getBoundingClientRect(), x = to.left + to.width / 2, y = to.top + to.height / 2;
+  const to = stageRect(book), x = to.left + to.width / 2, y = to.top + to.height / 2;
+  const r = card.r ?? 0;
   const land = () => {
     sound.cash();
     pop(book, [{ transform: 'translateY(5px) scale(1.06, .92)' }, { transform: 'translateY(-4px) scale(.98, 1.04)', offset: .5 }, { transform: 'none' }], 220);
-    burst(x, to.bottom - 10, card.fresh ? 18 : 8, card.fresh ? '#7fd685' : '#ffd45e', card.fresh ? 'confetti' : 'star');
-    const wallet = balanceEl.getBoundingClientRect();
+    burst(x, to.bottom - 10, card.fresh ? 18 : 8, r >= 2 ? RARITIES[r].color : (card.fresh ? '#7fd685' : '#ffd45e'), card.fresh || r >= 3 ? 'confetti' : 'star');
+    const wallet = stageRect(balanceEl);
     coins(x, y, wallet.left + wallet.width / 2, wallet.top + wallet.height / 2, Math.min(3 + card.p / 4, 24));
-    floatText(`${card.fresh ? '등록! ' : ''}${money(card.p, '+')}`, x, to.bottom + 14, 20 + card.g * 6, card.fresh ? 'var(--good)' : 'var(--gold)', 34, 800);
+    const xpTag = card.xp ? ` <span class="xp-gain">+${card.xp}XP</span>` : '';
+    floatText(`${card.fresh ? '등록! ' : ''}${money(card.p, '+')}${xpTag}`, x, to.bottom + 14, 20 + card.g * 5 + (r >= 3 ? 3 : 0), card.fresh ? 'var(--good)' : 'var(--gold)', 34, 860);
   };
   if (calm()) return land();
   const el = document.createElement('div');
-  el.className = 'fly-card' + (card.g === 1 ? ' golden' : card.g === 2 ? ' rainbow' : '');
+  el.className = 'fly-card' + (r ? ` r${r}` : '') + (card.g === 1 ? ' golden' : card.g === 2 ? ' rainbow' : '');
   el.innerHTML = `<div class="fly-word">${card.w}</div>` + (card.perfect ? '<div class="fly-stamp">완벽</div>' : '');
   Object.assign(el.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
   el.firstChild.style.fontSize = Math.min(from.height * .42, from.width * .85 / card.w.length) + 'px';   // 책상 카드의 글자 크기와 비슷하게
-  document.body.append(el);
+  appEl.append(el);
   const dx = x - from.left - from.width / 2, dy = y - from.top - from.height / 2;
   el.animate([
     { transform: 'scale(1.08) rotate(-2deg)', opacity: 1 },
@@ -82,23 +84,23 @@ const snap = v => Math.round(v / PX) * PX;
 let sparks = [], flying = [], arcs = [], motes = [];
 
 function seedMotes() {
-  motes = Array.from({ length: 22 }, () => ({
-    x: innerWidth * (.22 + Math.random() * .56),
-    y: innerHeight * (.08 + Math.random() * .78),
-    vy: -(6 + Math.random() * 10),
+  motes = Array.from({ length: 24 }, () => ({
+    x: 360 + Math.random() * 1080,
+    y: 70 + Math.random() * 820,
+    vy: -(7 + Math.random() * 11),
     vx: (Math.random() - .5) * 6,
     phase: Math.random() * Math.PI * 2,
-    size: Math.random() < .25 ? 4 : 2,
+    size: Math.random() < .28 ? 4 : 2,
     warm: Math.random() < .6 ? '#ffd980' : '#ffba66'
   }));
 }
 
 function resize() {
-  canvas.width = innerWidth * devicePixelRatio;
-  canvas.height = innerHeight * devicePixelRatio;
-  canvas.style.width = innerWidth + 'px';
-  canvas.style.height = innerHeight + 'px';
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  fitStage();
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  canvas.width = STAGE_W * dpr;
+  canvas.height = STAGE_H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
   if (!motes.length) seedMotes();
 }
@@ -184,16 +186,16 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min((now - last) / 1000, .05);
   last = now;
-  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.clearRect(0, 0, STAGE_W, STAGE_H);
 
-  // 스탠드 불빛 속 떠다니는 따뜻한 픽셀 빛먼지
+  // 창문 노을빛·스탠드 불빛 속 떠다니는 따뜻한 픽셀 빛먼지
   if (!calm()) {
     for (const m of motes) {
       m.y += m.vy * dt;
       m.x += Math.sin(now * .0008 + m.phase) * 7 * dt + m.vx * dt;
-      if (m.y < innerHeight * .04) {
-        m.y = innerHeight * (.78 + Math.random() * .16);
-        m.x = innerWidth * (.22 + Math.random() * .56);
+      if (m.y < 60) {
+        m.y = 760 + Math.random() * 160;
+        m.x = 360 + Math.random() * 1080;
       }
       const alpha = (.16 + .24 * (.5 + .5 * Math.sin(now * .0018 + m.phase)));
       ctx.globalAlpha = alpha;
@@ -261,6 +263,15 @@ function frame(now) {
     drawPixelCoin(x, y, c.r, c.phase);
     return true;
   });
+
+  if (up.chain > 0 && chainCd > 0) {
+    chainCd = Math.max(0, chainCd - dt);
+    renderChain();
+    if (chainCd === 0) {
+      render();
+      pop(chainEl, [{ transform: 'scale(1.22)' }, { transform: 'none' }], 260);
+    }
+  }
 
   if (shownBalance !== balance) {
     shownBalance += (balance - shownBalance) * Math.min(1, dt * 9);

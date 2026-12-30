@@ -47,7 +47,7 @@ function onType() {
       shields--;
       persist();
       sound.shield();
-      const r = curEl().getBoundingClientRect();
+      const r = stageRect(curEl());
       floatText('방어!', r.left + r.width / 2, r.top, 34, '#8cc8ff', 40, 700);
       pop(shieldEl, [{ transform: 'scale(1.6)' }, { transform: 'none' }], 300);
       shake(curEl(), 8, 180);
@@ -71,14 +71,14 @@ function onType() {
       { transform: 'none' }
     ], 150);
     pop(curEl().lastChild, [{ transform: `scale(${1.24 * power})` }, { transform: 'none' }], 130);
-    const r = curEl().getBoundingClientRect();
+    const r = stageRect(curEl());
     // 받침이 다음 글자로 넘어가며 잠깐 줄었다 느는 경우는 중복 표시하지 않음
     if (p > peak) {
       floatText(money(pay(p) - pay(peak), '+'),
         r.right - 20 - Math.random() * 26, r.top - 10, 19, 'var(--good)', 38, 460);
       peak = p;
     }
-    const c = chars[i].getBoundingClientRect();
+    const c = stageRect(chars[i]);
     burst(c.left + c.width / 2, c.bottom - 10, 5 + Math.min(combo, 15));
 
     if (p === target.length && !wasReady) {
@@ -114,31 +114,49 @@ function settle(from) {
     shake(curEl(), 12, 200);
     return;
   }
-  const card = current, luck = card.g, perfect = !hadError;
-  const done = [{ card, p: price(), perfect, from }];   // 지금 이 순간의 단가 그대로 지급
-  const chained = cardsNear(card).filter(() => Math.random() < up.chain * .05);
-  for (const c of chained) done.push({ card: c, p: chainPay(c), perfect: false });
+  const card = current, luck = card.g, rarity = card.r ?? 0, perfect = !hadError;
+  const done = [{ card, p: price(), perfect, from, chain: false }];   // 지금 이 순간의 단가 그대로 지급
+  const chained = chainReady() ? cardsNear(card) : [];
+  if (chained.length) chainCd = chainCooldown(up.chain);
+  for (const c of chained) done.push({ card: c, p: chainPay(c), perfect: false, chain: true });
   if (perfect) combo++;         // 늘어난 콤보는 다음 단어부터 적용
 
-  const cardRect = curEl().getBoundingClientRect();
+  const cardRect = stageRect(curEl());
   const cx = cardRect.left + cardRect.width / 2, cy = cardRect.top + cardRect.height / 2;
   sound.stamp();
   moveBelt(120);
-  burst(cx, cy, 14, perfect ? '#ffd45e' : '#f2c478', 'mixed');
-  shake(stage, 4 + Math.min(combo, 20) / 4 + luck * 7, 160 + luck * 90);
+  burst(cx, cy, 14 + rarity * 4, rarity >= 2 ? RARITIES[rarity].color : (perfect ? '#ffd45e' : '#f2c478'), 'mixed');
+  shake(stage, 4 + Math.min(combo, 20) / 4 + luck * 7 + (rarity >= 3 ? rarity * 2 : 0), 160 + luck * 90);
   pop(enterEl, [{ transform: 'translateY(4px) scale(.92)' }, { transform: 'none' }], 150);
-  if (luck) {
-    sound.jackpot(luck);
-    flash(luck === 2 ? '#d9a8ff' : '#ffbe4f');
-    for (let i = 0; i < 4 * luck; i++) burst(cx + (i % 4 - 1.5) * 90, cy - 30, 14, luck === 2 ? '#d9a8ff' : '#ffd45e', 'confetti');
+  if (luck || rarity >= 3) {
+    if (luck) sound.jackpot(luck);
+    else sound.rarity(rarity);
+    flash(luck === 2 ? '#d9a8ff' : luck === 1 ? '#ffbe4f' : RARITIES[rarity].color);
+    const waves = luck ? 4 * luck : rarity;
+    const col = luck === 2 ? '#d9a8ff' : luck === 1 ? '#ffd45e' : RARITIES[rarity].color;
+    for (let i = 0; i < waves; i++) burst(cx + (i % 4 - 1.5) * 90, cy - 30, 14, col, 'confetti');
   }
   chained.forEach(c => {
-    const r = views.get(c).el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const r = stageRect(views.get(c).el), x = r.left + r.width / 2, y = r.top + r.height / 2;
     chainArc(cx, cy, x, y, '#83c9f5');
     burst(x, y, 12, '#83c9f5', 'star');
     floatText('연쇄!', x, r.top, 20, '#83c9f5', 30, 650);
   });
   if (chained.length) sound.ready();
+  // 완벽 승급 스킬 발동 체크
+  if (perfect && skills.perfectPromote > 0 && Math.random() < skills.perfectPromote * 0.12) {
+    pendingUpgrade = Math.min(3, pendingUpgrade + 1);
+    floatText('다음 뽑기 +1등급!', cx, cardRect.top - 16, 18, '#ffd45e', 38, 900);
+  }
+  // 장문 사냥꾼: 4글자 이상 희귀+ 완성 시 오타 방어 충전
+  if (card.w.length >= 4 && rarity >= 2 && skills.longHunter > 0 && up.shield > 0) {
+    sinceShield = Math.max(0, sinceShield - skills.longHunter * 2);
+    if (sinceShield === 0 && shields < up.shield) {
+      shields++;
+      sinceShield = SHIELD_EVERY;
+      floatText('방어 +1', cx, cardRect.top - 36, 18, '#8cc8ff', 36, 800);
+    }
+  }
   resetInput();
   lastWord = card.w;
   current = null; target = [];
@@ -148,19 +166,29 @@ function settle(from) {
 // 친 카드와 연쇄로 완성된 카드들을 사전에 등록하고 돈을 받음
 function register(list) {
   const news = [];
-  const flights = list.map(({ card, p, perfect, from }) => {
-    const dict = dictOf(card), fresh = isNew(card), rect = from || views.get(card).el.getBoundingClientRect();
+  let totalXp = 0;
+  const flights = list.map(({ card, p, perfect, from, chain }) => {
+    const dict = dictOf(card), fresh = isNew(card), rect = from || stageRect(views.get(card).el);
+    const hadUnlockedNext = isUnlockMet(dict);
+    const gainedXp = calcXp(card, fresh, perfect, !!chain);
+    totalXp += gainedXp;
     balance += p;
     if (fresh) {
       found[dict.id].add(card.w);
       if (bookEl.hidden) unseen.add(card.w);   // 도감을 연 채 찾은 단어는 지금 바로 보여 줌
       else marks.add(card.w);
+      if (!hadUnlockedNext && isUnlockMet(dict) && !isComplete(dict)) news.push(unlockNews(dict));
       if (isComplete(dict)) news.push(themeNews(dict));
     }
     queue.splice(queue.indexOf(card), 1);
     removeView(card);
-    return [{ w: card.w, g: card.g, p, perfect, fresh }, rect, bookFor(dict)];
+    return [{ w: card.w, g: card.g, r: card.r ?? 0, p, xp: gainedXp, perfect, fresh }, rect, bookFor(dict)];
   });
+  const lvUp = gainXp(totalXp);
+  if (lvUp > 0) {
+    news.push(`레벨 업! Lv.${level}<small>스킬 포인트 +${lvUp} (스킬트리에서 사용)</small>`);
+    pop(levelBoxEl, [{ transform: 'scale(1.12)' }, { transform: 'none' }], 300);
+  }
   hintEl.textContent = '';
   readyForNext();
   persist();
@@ -186,8 +214,15 @@ function tossAll() {
   renderShop();
 }
 
+function unlockNews(p) {
+  const next = DICTS[DICTS.indexOf(p) + 1];
+  return next ? `${p.name} ${p.unlockNeed}단어 달성!<small>${next.name} 열림</small>` : '';
+}
 function themeNews(p) {
   const next = DICTS[DICTS.indexOf(p) + 1];
+  if (p.unlockNeed < p.words.length) {
+    return `${p.name} 완전 정복!<small>${p.words.length}개 단어를 모두 모았어요</small>`;
+  }
   return next
     ? `${p.name} 완성!<small>${next.name} 열림</small>`
     : `모든 사전 완성!<small>${DICTS.length}가지 사전의 단어를 전부 모았어요</small>`;
@@ -195,7 +230,7 @@ function themeNews(p) {
 function celebrate(news) {
   showBanner(news.join(''), 1600 + news.length * 900);
   sound.level();
-  for (let i = 0; i < 7; i++) burst(innerWidth / 2 + (i - 3) * 65, innerHeight * .36, 18, '#ffd45e', 'confetti');
+  for (let i = 0; i < 7; i++) burst(STAGE_W / 2 + (i - 3) * 85, STAGE_H * .36, 18, '#ffd45e', 'confetti');
 }
 
 function resetInput() {
